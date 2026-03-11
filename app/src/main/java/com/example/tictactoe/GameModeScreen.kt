@@ -1,5 +1,7 @@
 package com.example.tictactoe
 
+import android.media.MediaParser
+import android.media.MediaPlayer
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,12 +18,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 
 @Composable
 fun GameModeScreen(navController: NavController) {
+
+    val context = LocalContext.current
+
+    val audio = MediaPlayer.create(context, R.raw.cllk)
 
     val backgroundBrush = Brush.linearGradient(
         colors = listOf(
@@ -55,6 +62,7 @@ fun GameModeScreen(navController: NavController) {
             modifier = Modifier
                 .size(200.dp)
                 .clickable {
+                    audio.start()
                     navController.navigate("game/pvp")
                 }
         )
@@ -67,6 +75,7 @@ fun GameModeScreen(navController: NavController) {
             modifier = Modifier
                 .size(200.dp)
                 .clickable {
+                    audio.start()
                     navController.navigate("game/ai")
                 }
         )

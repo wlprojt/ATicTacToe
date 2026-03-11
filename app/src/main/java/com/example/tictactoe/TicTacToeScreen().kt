@@ -1,5 +1,6 @@
 package com.example.tictactoe
 
+import android.media.MediaPlayer
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -52,6 +54,12 @@ fun TicTacToeScreen(
     var xScore by rememberSaveable { mutableStateOf(0) }
     var oScore by rememberSaveable { mutableStateOf(0) }
     var showDialog by rememberSaveable { mutableStateOf(false) }
+
+    val context = LocalContext.current
+    val audio = MediaPlayer.create(context, R.raw.cllk)
+    val waudio = MediaPlayer.create(context, R.raw.clk)
+    val daudio = MediaPlayer.create(context, R.raw.err)
+    val caudio = MediaPlayer.create(context, R.raw.click)
 
     fun resetBoard() {
         board = List(9) { "" }
@@ -101,6 +109,7 @@ fun TicTacToeScreen(
             delay(350)
             val move = getComputerMove(board)
             if (move != -1) {
+                caudio.start()
                 makeMove(move)
             }
         }
@@ -113,6 +122,12 @@ fun TicTacToeScreen(
             winner == "O" && isComputerMode -> "Computer Wins!"
             winner != null -> "Winner: $winner"
             else -> ""
+        }
+
+        if (resultText == "It's a Draw") {
+            daudio.start()
+        } else {
+            waudio.start()
         }
 
         AlertDialog(
@@ -131,7 +146,11 @@ fun TicTacToeScreen(
             },
             confirmButton = {
                 TextButton(
-                    onClick = { resetBoard() }
+                    onClick = {
+                        audio.start()
+                        showDialog = false
+                        resetBoard()
+                    }
                 ) {
                     Text(
                         text = "Play Again",
@@ -142,6 +161,7 @@ fun TicTacToeScreen(
             dismissButton = {
                 TextButton(
                     onClick = {
+                        audio.start()
                         showDialog = false
                         navController.popBackStack()
                     }
@@ -257,6 +277,7 @@ fun TicTacToeScreen(
                         Cell(
                             value = board[index],
                             onClick = {
+                                caudio.start()
                                 if (isComputerMode && currentPlayer == "O") return@Cell
                                 makeMove(index)
                             }
@@ -270,7 +291,10 @@ fun TicTacToeScreen(
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(
-                onClick = { resetBoard() },
+                onClick = {
+                    audio.start()
+                    resetBoard()
+                },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFFfffbaa),
                     contentColor = Color(0xFF1e3b51)
@@ -279,7 +303,10 @@ fun TicTacToeScreen(
                 Text("New Round")
             }
             Button(
-                onClick = { resetGame() },
+                onClick = {
+                    audio.start()
+                    resetGame()
+                },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFFfffbaa),
                     contentColor = Color(0xFF1e3b51)
